@@ -1,517 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AiHomeCloud — your photos already have a home</title>
 <meta name="description" content="AiHomeCloud turns spare hardware you already own into a private family photo and file backup server. Nothing leaves your house. No subscription. Open source, AGPL-3.0.">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f1e8">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14170f">
+<meta name="theme-color" content="#0082c9">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600;7..72,700&family=Work+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 :root{
-  --paper:#F5F1E8; --surface:#FCFBF5; --ink:#20241D; --muted:#414B42; --faint:#697362;
-  --line:#DDD8C7; --line-strong:#C3BDA6;
-  --accent:#2B5744; --accent-strong:#1F4433; --accent-ink:#F2EFE4;
-  --good:#2B5744;
-  color-scheme: light;
+  --blue:#0082c9; --blue-dark:#006aa3; --blue-deep:#0b2a3f; --blue-light:#75b7e5; --blue-tint:#eaf5fc;
+  --ink:#0f1c26; --muted:#4a5a67; --faint:#7a8894; --line:#e2e9ee; --white:#fff; --bg-soft:#f5f9fc;
+  --ok:#1fa971; --radius:12px;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#14170F; --surface:#1B2118; --ink:#ECE7D7; --muted:#C3CBB9; --faint:#98A18C;
-    --line:#2E3627; --line-strong:#47513C;
-    --accent:#7DB894; --accent-strong:#9CCDAE; --accent-ink:#0E1710;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#14170F; --surface:#1B2118; --ink:#ECE7D7; --muted:#C3CBB9; --faint:#98A18C;
-  --line:#2E3627; --line-strong:#47513C;
-  --accent:#7DB894; --accent-strong:#9CCDAE; --accent-ink:#0E1710;
-  color-scheme: dark;
-}
-
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
-  margin:0; background:var(--paper); color:var(--ink);
-  font:400 16px/1.65 "Work Sans","Segoe UI",sans-serif;
-  -webkit-font-smoothing:antialiased; overflow-x:clip;
-}
-::selection{background:var(--accent); color:var(--accent-ink);}
-:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
-a{color:var(--accent);}
-.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;}
-img,svg{max-width:100%; display:block;}
-.wrap{width:min(1160px, 100% - 2.5rem); margin-inline:auto;}
-h1,h2,h3{font-family:"Literata",Georgia,serif; font-weight:600; line-height:1.1; letter-spacing:-.01em; text-wrap:balance; margin:0;}
-p{margin:0;}
-.tabular{font-variant-numeric:tabular-nums;}
-.rv{opacity:0; transform:translateY(16px); transition:opacity .6s cubic-bezier(.16,1,.3,1), transform .6s cubic-bezier(.16,1,.3,1);}
-.rv.in{opacity:1; transform:translateY(0);}
-@media (prefers-reduced-motion: reduce){ .rv{opacity:1; transform:none; transition:none;} }
+body{margin:0;font:400 17px/1.65 "Inter",system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+img,svg{max-width:100%;display:block}
+p{margin:0}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+:focus-visible{outline:3px solid var(--blue-light);outline-offset:3px}
+.wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
+.lu{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* ---------- Nav (solid, no blur/glass) ---------- */
-.nav{position:sticky; top:0; z-index:50; background:var(--paper); border-bottom:1px solid var(--line);}
-.nav-in{display:flex; align-items:center; gap:1.6rem; min-height:4.2rem;}
-.brand{display:inline-flex; align-items:center; gap:.55rem; font-family:"Literata",serif; font-weight:600; font-size:1.12rem; color:var(--ink);}
-.brand svg{width:22px; height:22px; color:var(--accent);}
-.nav-links{display:flex; align-items:center; gap:1.6rem; margin-left:2rem;}
-.nav-links a{font-size:.92rem; color:var(--muted); font-weight:500;}
-.nav-links a:hover{color:var(--accent);}
-.nav-right{margin-left:auto; display:flex; align-items:center; gap:.7rem;}
-.icon-btn{display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:6px; border:1px solid var(--line-strong); background:transparent; color:var(--ink); cursor:pointer;}
-.icon-btn:hover{border-color:var(--accent); color:var(--accent);}
-.icon-btn svg{width:16px; height:16px;}
-.gh-link{font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--muted); border:1px solid var(--line-strong); padding:.4rem .75rem; border-radius:6px;}
-.gh-link:hover{border-color:var(--accent); color:var(--accent);}
-.btn{display:inline-flex; align-items:center; justify-content:center; gap:.4rem; padding:.75rem 1.3rem; border-radius:6px; font-weight:600; font-size:.94rem; border:1px solid transparent; white-space:nowrap; cursor:pointer;}
-.btn-solid{background:var(--accent); color:var(--accent-ink);}
-.btn-solid:hover{background:var(--accent-strong);}
-.btn-line{border-color:var(--line-strong); color:var(--ink); background:transparent;}
-.btn-line:hover{border-color:var(--accent); color:var(--accent);}
-.nav-toggle{display:none;}
-@media (max-width:840px){ .nav-links{display:none;} }
+/* announcement bar */
+.announce{background:#fff;border-bottom:1px solid var(--line);text-align:center;padding:.7rem 1rem;font-size:.95rem}
+.announce b{font-weight:700}
+.announce a{display:inline-block;margin-left:.6rem;background:var(--blue);color:#fff;padding:.25rem .8rem;border-radius:6px;font-weight:600;font-size:.82rem}
+.announce a:hover{background:var(--blue-dark);text-decoration:none}
 
-/* ---------- Act I: hero, typographic only ---------- */
-.act1{padding:clamp(3.2rem,8vw,6rem) 0 clamp(2rem,5vw,3.2rem);}
-.act1 h1{font-size:clamp(2.5rem,1.7rem+3.6vw,4.3rem); max-width:15ch; margin:0 auto 1.4rem; text-align:center;}
-.act1 h1 .own{color:var(--accent);}
-.act1 .lede{font-size:clamp(1.05rem,1rem+.3vw,1.22rem); color:var(--muted); max-width:52ch; margin:0 auto; text-align:center; line-height:1.65;}
-.cta-row{display:flex; flex-wrap:wrap; gap:.85rem; justify-content:center; margin-top:2rem;}
-.fact-line{margin-top:1.6rem; text-align:center; font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--faint); letter-spacing:.02em;}
+/* hero */
+.hero{background:linear-gradient(170deg,#1da9f5 0%,#0082c9 55%,#0073b3 100%);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-12%;top:-30%;width:70vw;height:70vw;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 65%);pointer-events:none}
+.nav{position:relative;z-index:5}
+.nav-in{display:flex;align-items:center;gap:2rem;min-height:5.2rem}
+.brand{display:inline-flex;align-items:center;gap:.6rem;color:#fff;font-weight:800;font-size:1.35rem;letter-spacing:-.02em}
+.brand:hover{text-decoration:none}
+.brand .logo{width:40px;height:40px}
+.nav-links{display:flex;gap:1.9rem;margin-left:auto}
+.nav-links a{color:#fff;font-weight:600;font-size:1rem}
+.nav-links a:hover{text-decoration:none;opacity:.8}
+.nav-cta{background:#fff;color:var(--ink);font-weight:700;font-size:.98rem;padding:.75rem 1.2rem;border-radius:10px;display:inline-flex;align-items:center;gap:.5rem}
+.nav-cta:hover{text-decoration:none;background:var(--blue-tint)}
+@media(max-width:900px){.nav-links{display:none}.nav-cta{margin-left:auto}}
 
-/* ---------- Section scaffolding ---------- */
-.act{padding-block:clamp(4rem,9vw,7rem); border-top:1px solid var(--line);}
-.act-label{font-family:"JetBrains Mono",monospace; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:1rem;}
-.act h2{font-size:clamp(1.8rem,1.4rem+1.6vw,2.5rem); max-width:20ch;}
-.act-lede{color:var(--muted); max-width:56ch; margin-top:1rem; font-size:1.03rem; line-height:1.65;}
+.hero-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:2rem;align-items:center;padding:clamp(2rem,5vw,4rem) 0 clamp(3rem,6vw,5.5rem)}
+@media(max-width:960px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(2.5rem,1.6rem + 3.6vw,4.2rem);font-weight:800;max-width:12ch}
+.hero .sub{font-size:clamp(1.25rem,1.1rem + .6vw,1.7rem);font-weight:400;margin-top:1.3rem;max-width:26ch;line-height:1.3}
+.checks{list-style:none;padding:0;margin:2rem 0 0;display:grid;gap:.9rem}
+.checks li{display:flex;gap:.75rem;align-items:flex-start;font-size:1.05rem}
+.checks .tick{width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);display:grid;place-items:center;flex:none;margin-top:.15rem}
+.checks .tick svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.cta-col{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem;margin-top:2.2rem}
+.btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 1.5rem;border-radius:10px;font-weight:700;font-size:1.02rem;border:2px solid transparent;cursor:pointer}
+.btn:hover{text-decoration:none}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-white:hover{background:var(--blue-tint)}
+.btn-ghost{border-color:rgba(255,255,255,.85);color:#fff;background:transparent}
+.btn-ghost:hover{background:rgba(255,255,255,.14)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:var(--blue-dark)}
+.btn-outline{border-color:var(--blue);color:var(--blue);background:#fff}
+.btn-outline:hover{background:var(--blue-tint)}
+.hero-grid>*{min-width:0}
+.hero-art{position:relative}
+.hero-art svg{width:100%;height:auto;filter:drop-shadow(0 30px 40px rgba(0,40,80,.35))}
 
-/* ---------- Act II: the choice / comparison ---------- */
-.cmp-wrap{margin-top:2.6rem; border:1px solid var(--line-strong); border-radius:8px; overflow:hidden; background:var(--surface);}
-table{border-collapse:collapse; width:100%; min-width:640px;}
-.cmp th, .cmp td{text-align:left; padding:1.1rem 1.4rem; border-top:1px solid var(--line); vertical-align:top;}
-.cmp thead th{border-top:0; font-family:"JetBrains Mono",monospace; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:600;}
-.cmp thead th.us{color:var(--accent);}
-.cmp tbody th{font-family:"Literata",serif; font-weight:600; font-size:1.02rem; white-space:nowrap;}
-.cmp td.us{background:color-mix(in srgb, var(--accent) 8%, transparent); font-weight:700;}
-.cmp .amt{font-family:"JetBrains Mono",monospace; font-size:1.15rem; font-weight:600;}
-.cmp .note{display:block; font-family:"JetBrains Mono",monospace; font-size:.72rem; color:var(--faint); font-weight:400; margin-top:.3rem;}
-.tablewrap{overflow-x:auto;}
-.cmp-fine{margin-top:1rem; font-size:.85rem; color:var(--faint);}
+/* sections */
+section{padding-block:clamp(3.5rem,8vw,6rem)}
+.center{text-align:center}
+.eyebrow{font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:.8rem}
+h2{font-size:clamp(1.9rem,1.4rem + 1.8vw,2.8rem)}
+.lede{color:var(--muted);max-width:58ch;margin:1rem auto 0;font-size:1.08rem}
+.soft{background:var(--bg-soft)}
 
-/* ---------- Act III: the machinery / diagram ---------- */
-.diagram{margin-top:2.8rem; border:1px solid var(--line); border-radius:8px; background:var(--surface); padding:clamp(2rem,5vw,3.5rem) clamp(1.5rem,4vw,3rem);}
-.dg-row{display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;}
-.dg-node{display:flex; flex-direction:column; align-items:center; gap:.7rem; flex:0 0 auto; width:130px;}
-.dg-icon{width:54px; height:54px; border-radius:50%; border:2px solid var(--line-strong); display:grid; place-items:center; color:var(--muted); background:var(--surface);}
-.dg-icon svg{width:22px; height:22px;}
-.dg-icon.dg-system{width:66px; height:66px; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent);}
-.dg-icon.dg-system svg{width:28px; height:28px;}
-.dg-label{font-size:.88rem; font-weight:600; text-align:center;}
-.dg-sub{font-family:"JetBrains Mono",monospace; font-size:.68rem; color:var(--faint); text-align:center;}
-.dg-line{flex:1 1 auto; min-width:40px; height:2px; background:var(--line-strong); position:relative; margin:0 -.5rem; align-self:center; margin-top:-1.8rem;}
-.dg-pulse{position:absolute; top:50%; left:0; width:7px; height:7px; border-radius:50%; background:var(--accent); transform:translateY(-50%); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); animation:travel 3.2s ease-in-out infinite;}
-@keyframes travel{0%{left:0} 50%{left:calc(100% - 7px)} 100%{left:0}}
-@media (prefers-reduced-motion: reduce){ .dg-pulse{animation:none; left:calc(50% - 3px);} }
-.dg-annot{margin-top:2.4rem; display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));}
-.dg-annot div{border-top:1px solid var(--line); padding-top:.8rem;}
-.dg-annot b{display:block; font-size:.92rem; margin-bottom:.3rem;}
-.dg-annot span{font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--muted); line-height:1.6;}
+/* stat strip */
+.strip{padding-block:0;margin-top:-1px}
+.strip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;padding-block:2.6rem;text-align:center}
+@media(max-width:800px){.strip-grid{grid-template-columns:repeat(2,1fr)}}
+.stat b{display:block;font-size:clamp(2rem,1.4rem + 2vw,3rem);font-weight:800;color:var(--blue);letter-spacing:-.03em}
+.stat span{color:var(--muted);font-size:.95rem}
 
-/* ---------- Act IV: the receipt (dual register + tiers) ---------- */
-.dialects{border:1px solid var(--line); border-radius:8px; overflow:hidden; margin-top:2.6rem;}
-.d-row{display:grid; grid-template-columns:1fr; border-top:1px solid var(--line);}
-.d-row:first-child{border-top:0;}
-@media (min-width:780px){ .d-row{grid-template-columns:1fr 1fr;} }
-.d-plain{padding:1.3rem 1.5rem; background:var(--surface);}
-.d-plain b{font-weight:700;}
-.d-spec{padding:1.3rem 1.5rem; background:var(--paper); border-top:1px dashed var(--line-strong);}
-@media (min-width:780px){ .d-spec{border-top:0; border-left:1px dashed var(--line-strong);} }
-.d-spec p{font-family:"JetBrains Mono",monospace; font-size:.82rem; color:var(--muted); line-height:1.7;}
-.d-label{font-family:"JetBrains Mono",monospace; font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); display:block; margin-bottom:.5rem;}
+/* cards */
+.cards{display:grid;gap:1.4rem;margin-top:3rem}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.cards.c2{grid-template-columns:repeat(2,1fr)}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:980px){.cards.c3,.cards.c4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.cards.c3,.cards.c4,.cards.c2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.8rem;box-shadow:0 2px 10px rgba(10,50,80,.05);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(10,50,80,.12)}
+.ico{width:52px;height:52px;border-radius:14px;background:var(--blue-tint);color:var(--blue);display:grid;place-items:center;margin-bottom:1.2rem}
+.ico .lu{width:26px;height:26px}
+.card h3{font-size:1.25rem;margin-bottom:.6rem}
+.card p{color:var(--muted);font-size:.98rem}
+.spec{display:block;margin-top:.9rem;padding-top:.8rem;border-top:1px dashed var(--line);font:500 .8rem/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--faint)}
+.step-n{font-size:.8rem;font-weight:700;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem}
 
-.stat-line{margin-top:2.2rem; display:flex; align-items:baseline; gap:1.2rem; flex-wrap:wrap; padding-top:2rem; border-top:1px solid var(--line);}
-.stat-num{font-family:"JetBrains Mono",monospace; font-weight:700; font-size:clamp(3.2rem,8vw,5rem); line-height:.9; color:var(--accent);}
-.stat-label{max-width:30ch; color:var(--muted);}
+/* flow diagram */
+.flow{margin-top:3rem;background:#fff;border:1px solid var(--line);border-radius:16px;padding:2rem 1rem;box-shadow:0 2px 10px rgba(10,50,80,.05)}
+.flow svg{width:100%;height:auto;max-width:900px;margin:auto}
 
-.tiers{display:grid; gap:1.2rem; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); margin-top:2.4rem;}
-.tier{border:1px solid var(--line); border-radius:8px; padding:1.6rem; background:var(--surface); transition:border-color .2s ease;}
-.tier:hover{border-color:var(--accent);}
-.tier-lead{border-color:var(--accent); border-width:2px;}
-.tier h3{font-size:1.4rem; margin-top:0;}
-.price-row{display:flex; align-items:baseline; gap:.6rem; margin:1rem 0; padding-bottom:1rem; border-bottom:1px solid var(--line);}
-.amount{font-family:"JetBrains Mono",monospace; font-weight:700; font-size:3rem; color:var(--ink);}
-.price-labels{display:flex; flex-direction:column; gap:.15rem;}
-.price-labels .plabel{font-family:"JetBrains Mono",monospace; font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--faint);}
-.price-labels .pval{font-family:"JetBrains Mono",monospace; font-size:.95rem; color:var(--muted);}
-.per{color:var(--muted); font-size:.85rem;}
-.tier ul{list-style:none; padding:0; margin:0 0 1.1rem;}
-.tier li{display:flex; gap:.6rem; padding:.38rem 0; font-size:.95rem;}
-.tier li svg{width:15px; height:15px; color:var(--accent); flex:none; margin-top:.2rem;}
-.tier-note{font-size:.85rem; color:var(--muted); line-height:1.6; border-top:1px solid var(--line); padding-top:1rem;}
-.tier-note strong{color:var(--ink);}
-.tier-connector{display:flex; align-items:center; gap:1rem; justify-content:center; margin-top:2rem; padding-top:1.6rem; border-top:1px dashed var(--line-strong); flex-wrap:wrap;}
-.tier-connector span{font-family:"JetBrains Mono",monospace; font-size:.82rem; color:var(--ink); font-weight:600;}
+/* comparison */
+.tablewrap{margin-top:3rem;overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff;box-shadow:0 2px 10px rgba(10,50,80,.05)}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:left;padding:1.1rem 1.4rem;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;background:var(--bg-soft);font-size:.95rem}
+thead th.us{background:var(--blue);color:#fff}
+td.us{background:var(--blue-tint);font-weight:700}
+tbody th{font-weight:600}
+.amt{font-size:1.25rem;font-weight:800;display:block}
+.note{display:block;font-size:.8rem;font-weight:400;color:var(--faint);margin-top:.15rem}
+.fine{margin-top:1rem;font-size:.85rem;color:var(--faint);text-align:center}
 
-/* ---------- Act IV: inspectable security flow ---------- */
-.flow{position:relative; margin-top:2.6rem; padding-left:3.5rem;}
-.flow::before{content:""; position:absolute; left:1.35rem; top:1.35rem; bottom:1.35rem; width:2px; background:var(--line-strong);}
-.flow-node{position:relative; display:flex; align-items:center; gap:.8rem; margin:1.8rem 0;}
-.flow-node .fn-icon{position:absolute; left:-3.6rem; width:2.4rem; height:2.4rem; border-radius:50%; background:var(--surface); border:2px solid var(--line-strong); display:grid; place-items:center; color:var(--muted); z-index:1;}
-.flow-node .fn-icon.fn-system{width:3rem; height:3rem; left:-3.85rem; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);}
-.flow-node .fn-icon svg{width:15px; height:15px;}
-.flow-node .fn-label{font-family:"Literata",serif; font-weight:700; font-size:1.4rem;}
-.flow-fact{position:relative; margin:0 0 1.4rem 0; padding:.9rem 0 .9rem 1.3rem; border-left:2px solid var(--line);}
-.flow-fact b{display:block; font-size:1rem; margin-bottom:.35rem;}
-.flow-fact span.spec{display:block; font-family:"JetBrains Mono",monospace; font-size:.82rem; color:var(--muted); line-height:1.6;}
-.flow-fact span.d-label{font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); display:block; margin-bottom:.3rem;}
+/* pricing */
+.price-card{display:flex;flex-direction:column}
+.price-card.lead{border:2px solid var(--blue);position:relative}
+.badge{position:absolute;top:-.8rem;left:1.8rem;background:var(--blue);color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .7rem;border-radius:999px;letter-spacing:.04em}
+.price{font-size:3.2rem;font-weight:800;letter-spacing:-.04em;margin:.6rem 0 .2rem}
+.price small{font-size:.95rem;font-weight:500;color:var(--muted);letter-spacing:0;margin-left:.4rem}
+.plist{list-style:none;padding:0;margin:1.4rem 0;display:grid;gap:.7rem;flex:1}
+.plist li{display:flex;gap:.7rem}
+.plist .tick{width:20px;height:20px;border-radius:50%;background:var(--blue-tint);color:var(--blue);display:grid;place-items:center;flex:none;margin-top:.2rem}
+.plist .tick svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.pnote{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem}
+.three{display:flex;gap:1.6rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;font-weight:600;color:var(--blue-dark)}
 
-/* ---------- Act V: ownership / letter / maker ---------- */
-.letter{max-width:56rem; margin-top:2.4rem; padding-top:1.6rem; border-top:1px solid var(--line-strong);}
-.letter .drop{font-family:"JetBrains Mono",monospace; font-size:.78rem; color:var(--faint); margin-bottom:1.4rem;}
-.letter p{font-size:clamp(1.02rem,.98rem+.2vw,1.14rem); line-height:1.75; margin:0 0 1.3rem;}
-.letter p:last-of-type{margin-bottom:0;}
-.sig{margin-top:1.6rem; color:var(--accent); font-weight:600; font-family:"Literata",serif; font-style:italic;}
+/* apps */
+.app-card .links{display:flex;gap:1rem;flex-wrap:wrap;margin-top:1.1rem;font-size:.9rem;font-weight:600}
 
-.maker-grid{display:grid; gap:2.4rem; margin-top:2.2rem;}
-@media (min-width:900px){ .maker-grid{grid-template-columns:1.2fr .8fr;} }
-.maker-grid p{margin:0 0 1.1rem; max-width:56ch; color:var(--muted); font-size:.98rem; line-height:1.7;}
-.maker-sig{margin-top:1.6rem; font-weight:600; color:var(--ink); font-family:"Literata",serif;}
-.maker-sig span{display:block; font-family:"JetBrains Mono",monospace; font-weight:400; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); margin-top:.35rem;}
-.pledge{border:1px solid var(--line); border-radius:8px; padding:1.8rem; background:var(--surface); align-self:start;}
-.pledge p{color:var(--muted); font-size:.92rem; margin-top:1rem;}
-.pledge p:last-child{margin-bottom:0; font-size:.83rem;}
-.own-close{margin:4rem 0 0; width:100vw; margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); padding:clamp(5rem,13vw,9rem) 1.5rem; background:var(--ink); text-align:center;}
-.own-close p{font-family:"Literata",serif; font-weight:700; font-size:clamp(3.4rem,1.8rem+8vw,8.5rem); max-width:16ch; margin:0 auto; line-height:1.02; letter-spacing:-.02em; color:var(--paper);}
-.own-close p .own-accent{color:#7DB894; display:block;}
+/* letter + maker */
+.letter{max-width:760px;margin:2.5rem auto 0;background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:var(--radius);padding:2rem 2.2rem}
+.letter p{margin-bottom:1.1rem}
+.letter .sig{font-weight:700;color:var(--blue-dark);margin:0}
+.maker{display:grid;grid-template-columns:1.3fr .7fr;gap:2.5rem;align-items:start}
+@media(max-width:860px){.maker{grid-template-columns:1fr}}
+.maker p{color:var(--muted);margin-top:1rem}
+.pledge{background:linear-gradient(160deg,#1da9f5,#0082c9);color:#fff;border-radius:16px;padding:2.2rem}
+.pledge b{display:block;font-size:4rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.pledge p{color:rgba(255,255,255,.92);margin-top:1rem;font-size:1rem}
 
-/* ---------- Hero hardware chain ---------- */
-.hw-chain{display:flex; align-items:center; justify-content:center; gap:.7rem; flex-wrap:wrap; margin-top:1.8rem; padding-top:1.5rem; border-top:1px solid var(--line);}
-.hw-chain span{font-family:"JetBrains Mono",monospace; font-size:.82rem; color:var(--ink); font-weight:500;}
-.hw-chain .arrow{color:var(--faint);}
-.hw-chain .hi{color:var(--accent); font-weight:700;}
-.hw-icon{display:inline-grid; place-items:center; width:2.4rem; height:2.4rem; border-radius:50%; border:2px solid var(--line-strong); color:var(--muted); background:var(--surface);}
-.hw-icon svg{width:13px; height:13px;}
-.hw-icon.hi-icon{width:3rem; height:3rem; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); box-shadow:0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);}
-.hw-icon.hi-icon svg{width:17px; height:17px;}
+/* closing cta */
+.closing{background:linear-gradient(170deg,#1da9f5 0%,#0082c9 60%,#006aa3 100%);color:#fff;text-align:center}
+.closing h2{font-size:clamp(2.2rem,1.4rem + 3.4vw,4rem);max-width:18ch;margin:0 auto;font-weight:800}
+.closing .row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2.2rem}
 
-/* ---------- Other apps: plain list, not cards ---------- */
-.applist{margin-top:2.4rem; border-top:1px solid var(--line);}
-.approw{display:flex; gap:1.5rem; align-items:baseline; padding:1.5rem 0; border-bottom:1px solid var(--line); flex-wrap:wrap;}
-.approw h3{font-size:1.15rem; flex:0 0 auto; min-width:140px;}
-.approw p{color:var(--muted); font-size:.94rem; flex:1 1 320px;}
-.approw .links{display:flex; gap:1rem; font-size:.85rem; flex:0 0 auto;}
-.approw .links a{font-weight:600;}
-.approw .links a.sub{color:var(--faint); font-weight:500; text-decoration:underline; text-decoration-color:var(--line-strong);}
-
-/* ---------- Footer ---------- */
-footer{border-top:1px solid var(--line); padding-block:3rem 2rem;}
-.foot-grid{display:grid; gap:2.4rem; grid-template-columns:1fr;}
-@media (min-width:780px){ .foot-grid{grid-template-columns:1.2fr .8fr 1.2fr;} }
-footer h4{font-family:"JetBrains Mono",monospace; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-bottom:.9rem;}
-.foot-brand p{color:var(--muted); font-size:.88rem; margin-top:.9rem; max-width:32ch;}
-footer nav a{display:block; padding:.28rem 0; color:var(--muted); font-size:.9rem;}
-footer nav a:hover{color:var(--accent);}
-.foot-app{font-size:.85rem; color:var(--muted); margin-bottom:1rem; line-height:1.6;}
-.foot-app a{color:var(--ink); font-weight:600;}
-.foot-app a:hover{color:var(--accent);}
-.foot-app .sub a{font-weight:500; color:var(--faint); text-decoration:underline; text-decoration-color:var(--line-strong);}
-.foot-base{display:flex; flex-wrap:wrap; gap:.5rem 2rem; justify-content:space-between; border-top:1px solid var(--line); margin-top:2.4rem; padding-top:1.4rem; font-size:.78rem; color:var(--faint);}
+/* footer */
+footer{background:var(--blue-deep);color:#c7d6e0;padding-block:3.5rem 2rem;font-size:.95rem}
+.foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1.3fr;gap:2.5rem}
+@media(max-width:860px){.foot-grid{grid-template-columns:1fr}}
+footer h4{color:#fff;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;margin:0 0 1rem}
+footer a{color:#c7d6e0}
+footer a:hover{color:#fff}
+footer .brand{color:#fff}
+footer nav a{display:block;padding:.25rem 0}
+.foot-app{margin-bottom:.9rem;line-height:1.5}
+.foot-app .sub{font-size:.85rem;opacity:.85}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;margin-top:2.5rem;padding-top:1.4rem;border-top:1px solid rgba(255,255,255,.15);font-size:.85rem;color:#98aebd}
+.skip{position:absolute;left:-999px;top:0;background:#fff;color:var(--ink);padding:.6rem 1rem;z-index:100}
+.skip:focus{left:0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
 
-<script>
-(function(){
-  var root=document.documentElement, KEY="ahc-theme-v3";
-  function stored(){ try{ return localStorage.getItem(KEY); } catch(e){ return null; } }
-  var s = stored();
-  if (s==="light"||s==="dark") root.setAttribute("data-theme", s);
-})();
-</script>
+<div class="announce">AiHomeCloud Plus is <b>$9.99 one-time</b> while we're early — it rises to $19.99 later. <a href="#pricing">See pricing</a></div>
 
-<a href="#main" style="position:absolute;left:-999px;top:0;background:var(--accent);color:var(--accent-ink);padding:.6rem 1rem;border-radius:0 0 8px 0;" onfocus="this.style.left='0'" onblur="this.style.left='-999px'">Skip to content</a>
+<div class="hero" id="top">
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="brand" href="#top" aria-label="AiHomeCloud home">
+        <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#fff" stroke-width="3"/><path d="M10.5 20.5 20 12l9.5 8.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 19v9h13v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        AiHomeCloud
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#compare">Compare</a>
+        <a href="#security">Security</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#maker">About</a>
+        <a href="https://github.com/chaitraparas/aihomecloud-server">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">
+        <svg class="lu" viewBox="0 0 24 24" style="width:20px;height:20px"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        Get the app
+      </a>
+    </div>
+  </header>
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M9.5 15.5h5"/></svg>
-      AiHomeCloud
-    </a>
-    <nav class="nav-links" aria-label="Main">
-      <a href="#choice">The choice</a>
-      <a href="#receipt">Security &amp; pricing</a>
-      <a href="#maker">The maker</a>
-    </nav>
-    <div class="nav-right">
-      <a class="gh-link" href="https://github.com/chaitraparas/aihomecloud-server">GitHub ↗</a>
-      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" type="button">
-        <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13.5A8 8 0 1 1 10.5 4a6.5 6.5 0 0 0 9.5 9.5z"/></svg>
-        <svg id="iconSun" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
-      </button>
-      <a class="btn btn-solid" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app" style="padding:.55rem 1.1rem; font-size:.85rem;">Get the app</a>
+  <main id="main" style="display:contents"></main>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your photos already have a home.</h1>
+      <p class="sub">A private backup server, built from hardware you already own.</p>
+      <ul class="checks">
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Runs on an old laptop, a spare PC or a ~$35 board</li>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Search and backup stay inside your house</li>
+        <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>No account, no subscription, ever</li>
+      </ul>
+      <div class="cta-col">
+        <a class="btn btn-white" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get the Android app &rsaquo;</a>
+        <a class="btn btn-ghost" href="https://github.com/chaitraparas/aihomecloud-server">Run the open-source server</a>
+      </div>
+    </div>
+
+    <!-- original illustration: laptop (server dashboard) + phone (backup screen) -->
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 800 520" fill="none">
+        <defs>
+          <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb26b"/><stop offset="1" stop-color="#ff6f61"/></linearGradient>
+          <linearGradient id="p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd3a8"/><stop offset="1" stop-color="#2b8a5f"/></linearGradient>
+          <linearGradient id="p3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ad0ff"/><stop offset="1" stop-color="#3f7fe0"/></linearGradient>
+          <linearGradient id="p4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9b8ff"/><stop offset="1" stop-color="#8a5fd6"/></linearGradient>
+          <linearGradient id="p5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f2a93b"/></linearGradient>
+        </defs>
+        <!-- laptop -->
+        <rect x="150" y="30" width="590" height="370" rx="20" fill="#e9eef2"/>
+        <rect x="164" y="44" width="562" height="342" rx="10" fill="#fff"/>
+        <rect x="164" y="44" width="562" height="34" rx="10" fill="#0082c9"/>
+        <circle cx="184" cy="61" r="5" fill="#fff" opacity=".9"/><circle cx="202" cy="61" r="5" fill="#fff" opacity=".6"/><circle cx="220" cy="61" r="5" fill="#fff" opacity=".4"/>
+        <rect x="420" y="51" width="290" height="20" rx="10" fill="#fff" opacity=".22"/>
+        <text x="436" y="65" font-family="Inter,sans-serif" font-size="11" fill="#fff">Search “diwali sparklers”</text>
+        <rect x="164" y="78" width="120" height="308" fill="#f3f8fc"/>
+        <g font-family="Inter,sans-serif" font-size="11" fill="#33566b">
+          <rect x="176" y="96" width="96" height="24" rx="8" fill="#0082c9" opacity=".14"/><text x="190" y="112" font-weight="700" fill="#0082c9">All photos</text>
+          <text x="190" y="142">Albums</text><text x="190" y="170">Family</text><text x="190" y="198">Trips</text><text x="190" y="226">Documents</text>
+          <rect x="176" y="326" width="96" height="44" rx="8" fill="#fff" stroke="#d8e6ef"/>
+          <text x="186" y="344" font-size="9" fill="#7a8894">Disk at home</text>
+          <rect x="186" y="352" width="76" height="6" rx="3" fill="#d8e6ef"/><rect x="186" y="352" width="34" height="6" rx="3" fill="#0082c9"/>
+        </g>
+        <g>
+          <rect x="300" y="96" width="132" height="96" rx="8" fill="url(#p1)"/><circle cx="340" cy="132" r="16" fill="#fff" opacity=".45"/><path d="M300 192l50-44 40 34 42-26v36z" fill="#fff" opacity=".3"/>
+          <rect x="442" y="96" width="132" height="96" rx="8" fill="url(#p2)"/><path d="M442 192l44-52 36 30 38-22v44z" fill="#fff" opacity=".3"/>
+          <rect x="584" y="96" width="128" height="96" rx="8" fill="url(#p3)"/><circle cx="660" cy="124" r="14" fill="#fff" opacity=".5"/>
+          <rect x="300" y="204" width="132" height="96" rx="8" fill="url(#p4)"/><path d="M300 300l40-40 32 24 60-34v50z" fill="#fff" opacity=".3"/>
+          <rect x="442" y="204" width="132" height="96" rx="8" fill="url(#p5)"/><circle cx="520" cy="236" r="18" fill="#fff" opacity=".5"/>
+          <rect x="584" y="204" width="128" height="96" rx="8" fill="url(#p1)"/><path d="M584 300l36-46 36 28 48-24v42z" fill="#fff" opacity=".3"/>
+          <rect x="300" y="312" width="132" height="62" rx="8" fill="url(#p2)"/>
+          <rect x="442" y="312" width="132" height="62" rx="8" fill="url(#p3)"/>
+          <rect x="584" y="312" width="128" height="62" rx="8" fill="url(#p4)"/>
+        </g>
+        <path d="M110 400h670l-18 22a20 20 0 0 1-15 8H143a20 20 0 0 1-15-8z" fill="#dfe6eb"/>
+        <rect x="380" y="400" width="130" height="8" rx="4" fill="#c5d0d8"/>
+        <!-- phone -->
+        <g transform="translate(40 120)">
+          <rect x="0" y="0" width="210" height="390" rx="34" fill="#fff" stroke="#d6e2ea" stroke-width="3"/>
+          <rect x="10" y="10" width="190" height="370" rx="26" fill="#f6fafd"/>
+          <rect x="78" y="18" width="54" height="10" rx="5" fill="#cfdbe3"/>
+          <text x="24" y="58" font-family="Inter,sans-serif" font-size="15" font-weight="700" fill="#0f1c26">Backup</text>
+          <circle cx="105" cy="134" r="44" stroke="#d9ecf8" stroke-width="10"/>
+          <path d="M105 90a44 44 0 1 1-44 44" stroke="#0082c9" stroke-width="10" stroke-linecap="round"/>
+          <text x="105" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="20" font-weight="800" fill="#0f1c26">87%</text>
+          <text x="105" y="204" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#4a5a67">Backed up to your server</text>
+          <g>
+            <rect x="24" y="222" width="52" height="52" rx="8" fill="url(#p3)"/><rect x="82" y="222" width="52" height="52" rx="8" fill="url(#p1)"/><rect x="140" y="222" width="46" height="52" rx="8" fill="url(#p2)"/>
+            <rect x="24" y="280" width="52" height="52" rx="8" fill="url(#p5)"/><rect x="82" y="280" width="52" height="52" rx="8" fill="url(#p4)"/><rect x="140" y="280" width="46" height="52" rx="8" fill="url(#p3)"/>
+          </g>
+          <rect x="24" y="344" width="162" height="22" rx="11" fill="#e8f3fa"/>
+          <circle cx="38" cy="355" r="4" fill="#1fa971"/>
+          <text x="48" y="359" font-family="Inter,sans-serif" font-size="10" fill="#33566b">Connected · home Wi-Fi</text>
+        </g>
+      </svg>
     </div>
   </div>
-</header>
+</div>
 
-<main id="main">
+<div class="strip">
+  <div class="wrap strip-grid">
+    <div class="stat"><b>$0</b><span>per month, on hardware you own</span></div>
+    <div class="stat"><b>0 bytes</b><span>stored on our servers</span></div>
+    <div class="stat"><b>AGPL-3.0</b><span>open-source server</span></div>
+    <div class="stat"><b>51%</b><span>of profits to children in rural India</span></div>
+  </div>
+</div>
 
-<!-- ACT I — THE THING WORTH PROTECTING (typographic only, no image) -->
-<section class="act1" id="top">
+<section id="how" class="soft">
   <div class="wrap">
-    <h1>Your photos already have a <span class="own">home</span>.</h1>
-    <p class="lede">AiHomeCloud turns hardware you already own — the old laptop in a drawer, a spare PC, or a small SBC like a Raspberry Pi or Radxa board costing about $35 — into a private backup server for your family's photos and files. Everything stays in your house, on your disk, under your rules.</p>
-    <div class="cta-row">
-      <a class="btn btn-solid" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get the Android app</a>
-      <a class="btn btn-line" href="https://github.com/chaitraparas/aihomecloud-server">Run the open-source server</a>
+    <div class="center">
+      <p class="eyebrow">How it works</p>
+      <h2>One path. Nothing in the middle.</h2>
+      <p class="lede">Your phone finds your server on your own network, and your files land on your own drive. AiHomeCloud the company is never in the loop.</p>
     </div>
-    <p class="fact-line">FREE TIER IS THE FULL PRODUCT · SERVER IS AGPL-3.0 · NO SUBSCRIPTION, EVER</p>
-    <div class="hw-chain">
-      <span class="hw-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 18h20"/></svg></span>
-      <span>Old laptop / ~$35 SBC</span><span class="arrow">→</span>
-      <span class="hw-icon hi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v10h12V10"/></svg></span>
-      <span class="hi">AiHomeCloud</span><span class="arrow">→</span>
-      <span class="hw-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span>
-      <span>Your photos, at home</span>
+
+    <div class="flow" role="img" aria-label="Your phone connects directly to your server at home, which saves files to your drive">
+      <svg viewBox="0 0 900 200" fill="none">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l8 4-8 4z" fill="#0082c9"/></marker></defs>
+        <g stroke="#0082c9" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"><path d="M215 90h170" marker-end="url(#ah)"/><path d="M515 90h170" marker-end="url(#ah)"/></g>
+        <g font-family="Inter,sans-serif" text-anchor="middle">
+          <circle cx="140" cy="90" r="60" fill="#eaf5fc"/><rect x="118" y="56" width="44" height="68" rx="8" stroke="#0082c9" stroke-width="3.5"/><path d="M134 112h12" stroke="#0082c9" stroke-width="3.5" stroke-linecap="round"/>
+          <text x="140" y="178" font-size="17" font-weight="700" fill="#0f1c26">Your phone</text>
+          <circle cx="450" cy="90" r="72" fill="#0082c9"/><rect x="414" y="56" width="72" height="26" rx="6" stroke="#fff" stroke-width="3.5"/><rect x="414" y="92" width="72" height="26" rx="6" stroke="#fff" stroke-width="3.5"/><circle cx="426" cy="69" r="2.5" fill="#fff"/><circle cx="426" cy="105" r="2.5" fill="#fff"/>
+          <text x="450" y="178" font-size="17" font-weight="700" fill="#0f1c26">Your server, at home</text>
+          <circle cx="760" cy="90" r="60" fill="#eaf5fc"/><ellipse cx="760" cy="72" rx="30" ry="10" stroke="#0082c9" stroke-width="3.5"/><path d="M730 72v36c0 6 13 11 30 11s30-5 30-11V72" stroke="#0082c9" stroke-width="3.5"/><path d="M730 90c0 6 13 11 30 11s30-5 30-11" stroke="#0082c9" stroke-width="3.5"/>
+          <text x="760" y="178" font-size="17" font-weight="700" fill="#0f1c26">Your drive</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="cards c3">
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="m3 3 18 18"/></svg></div>
+        <h3>No account</h3>
+        <p>The app just finds your server. There is nothing to sign up for and no login with us.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/><path d="M3 5v14"/></svg></div>
+        <h3>No relay</h3>
+        <p>Your phone talks to your server directly, on your network. No hop through someone else's computer.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="7" rx="1.5"/><rect x="2" y="13" width="20" height="7" rx="1.5"/><path d="M6 7.5h.01M6 16.5h.01"/></svg></div>
+        <h3>No middle server</h3>
+        <p>We never see your photos, your searches or your files. There is no AiHomeCloud cloud to breach.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ACT II — THE CHOICE (real comparison, promoted to the hero-worthy moment) -->
-<section class="act" id="choice">
+<section id="compare">
   <div class="wrap">
-    <div class="rv">
-      <p class="act-label">The choice</p>
+    <div class="center">
+      <p class="eyebrow">The choice</p>
       <h2>Same family photo library. Three ways to keep it.</h2>
-      <p class="act-lede">Not a feature list — a real decision a visitor is actually making right now. Here's the honest math, not a marketing claim.</p>
+      <p class="lede">A real decision you are making right now, so here is the honest math instead of a marketing claim.</p>
     </div>
-    <div class="cmp-wrap rv">
-      <div class="tablewrap">
-        <table class="cmp">
-          <thead>
-            <tr><th></th><th class="us">AiHomeCloud</th><th>Google Photos</th><th>Off-the-shelf NAS</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">Every month</th>
-              <td class="us"><span class="amt tabular">$0</span><span class="note">runs on hardware you already own</span></td>
-              <td><span class="amt tabular">$1.99–$9.99</span><span class="note">Google's published storage tiers</span></td>
-              <td><span class="amt tabular">$0</span></td>
-            </tr>
-            <tr>
-              <th scope="row">To begin</th>
-              <td class="us"><span class="amt tabular">$0</span><span class="note">an old laptop, or a ~$35 SBC</span></td>
-              <td><span class="amt tabular">$0</span></td>
-              <td><span class="amt tabular">$200+</span><span class="note">typical entry-level device</span></td>
-            </tr>
-            <tr>
-              <th scope="row">Where files live</th>
-              <td class="us">Your house</td>
-              <td>Google's servers</td>
-              <td>Your house</td>
-            </tr>
-            <tr>
-              <th scope="row">Who can read them</th>
-              <td class="us">Only you</td>
-              <td>Their systems, their terms</td>
-              <td>Only you</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th></th><th class="us">AiHomeCloud</th><th>Google Photos</th><th>Off-the-shelf NAS</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Every month</th><td class="us"><span class="amt">$0</span><span class="note">runs on hardware you already own</span></td><td><span class="amt">$1.99–$9.99</span><span class="note">Google's published storage tiers</span></td><td><span class="amt">$0</span></td></tr>
+          <tr><th scope="row">To begin</th><td class="us"><span class="amt">$0</span><span class="note">an old laptop, or a ~$35 SBC</span></td><td><span class="amt">$0</span></td><td><span class="amt">$200+</span><span class="note">typical entry-level device</span></td></tr>
+          <tr><th scope="row">Where files live</th><td class="us">Your house</td><td>Google's servers</td><td>Your house</td></tr>
+          <tr><th scope="row">Who can read them</th><td class="us">Only you</td><td>Their systems, their terms</td><td>Only you</td></tr>
+        </tbody>
+      </table>
     </div>
-    <p class="cmp-fine rv">Figures as published by each service at time of writing. AiHomeCloud's $0 isn't a promotional price — it's what's left after you already own the hardware.</p>
+    <p class="fine">Figures as published by each service at time of writing. AiHomeCloud's $0 isn't a promotional price. It's what is left after you already own the hardware.</p>
   </div>
 </section>
 
-<!-- ACT III — THE MACHINERY (system diagram, not feature cards) -->
-<section class="act" style="background:var(--surface);">
+<section id="security" class="soft">
   <div class="wrap">
-    <div class="rv">
-      <p class="act-label">The machinery</p>
-      <h2>How can it actually do that?</h2>
-      <p class="act-lede">One real path, not six feature cards: your phone finds your server on your own network, and nothing else is in the loop.</p>
+    <div class="center">
+      <p class="eyebrow">Security you can verify</p>
+      <h2>Every promise, in both languages.</h2>
+      <p class="lede">Once for the family that wants it to just work, once for the homelab that wants to check.</p>
     </div>
-    <div class="diagram rv">
-      <div class="dg-row">
-        <div class="dg-node">
-          <div class="dg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
-          <span class="dg-label">Your phone</span>
-          <span class="dg-sub">the app</span>
-        </div>
-        <div class="dg-line"><span class="dg-pulse" aria-hidden="true"></span></div>
-        <div class="dg-node">
-          <div class="dg-icon dg-system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="7" rx="1.5"/><rect x="2" y="13" width="20" height="7" rx="1.5"/><circle cx="6" cy="7.5" r=".6" fill="currentColor" stroke="none"/><circle cx="6" cy="16.5" r=".6" fill="currentColor" stroke="none"/></svg></div>
-          <span class="dg-label">Your server</span>
-          <span class="dg-sub">in your house</span>
-        </div>
-        <div class="dg-line"><span class="dg-pulse" aria-hidden="true" style="animation-delay:1.6s;"></span></div>
-        <div class="dg-node">
-          <div class="dg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 7l1.5 12a1.5 1.5 0 0 0 1.5 1.3h10a1.5 1.5 0 0 0 1.5-1.3L20 7M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></div>
-          <span class="dg-label">Your drive</span>
-          <span class="dg-sub">the files</span>
-        </div>
-      </div>
-      <div class="dg-annot">
-        <div><b>No account</b><span>the app just finds your server — nothing to sign up for</span></div>
-        <div><b>No relay</b><span>your phone talks to your server directly, on your network</span></div>
-        <div><b>No middle server</b><span>AiHomeCloud the company is never in this path</span></div>
-      </div>
+    <div class="cards c3">
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg></div>
+        <h3>Finds itself</h3>
+        <p>On home Wi-Fi, the phone locates your server automatically. Nothing to type, nothing to configure.</p>
+        <span class="spec">mDNS on your LAN · _aihomecloud._tcp.local</span>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <h3>Trust, once</h3>
+        <p>Your phone learns your server's identity the first time they meet, and refuses impostors after that.</p>
+        <span class="spec">TLS 1.3 · trust-on-first-use certificate pinning</span>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+        <h3>Identity can't be faked</h3>
+        <p>Even if someone broke into the server software, they still couldn't pretend to be your server.</p>
+        <span class="spec">Certificate rotation signed by a root-owned process the network-facing API can never touch</span>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>Search stays home</h3>
+        <p>Type “diwali sparklers” and find the photo. The understanding happens inside your house.</p>
+        <span class="spec">On-device semantic embedding model · zero egress</span>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="m3 3 18 18"/></svg></div>
+        <h3>Nothing to breach</h3>
+        <p>There are no AiHomeCloud storage servers holding your life. Nothing to leak, nothing to mine.</p>
+        <span class="spec">Zero-retention architecture · media and embeddings never transit a third-party server</span>
+      </article>
+      <article class="card" style="background:var(--blue);border-color:var(--blue);color:#fff">
+        <div class="ico" style="background:rgba(255,255,255,.18);color:#fff"><svg class="lu" viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="10"/></svg></div>
+        <h3>0 bytes</h3>
+        <p style="color:rgba(255,255,255,.92)">of your data are stored on AiHomeCloud's servers. We couldn't sell, leak or lose your files even if we wanted to. We don't have them.</p>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ACT IV — THE RECEIPT (translate technical truth, plus honest pricing) -->
-<section class="act" id="receipt">
+<section id="pricing">
   <div class="wrap">
-    <div class="rv">
-      <p class="act-label">What actually happens</p>
-      <h2>Every security promise, in both languages.</h2>
-      <p class="act-lede">Every security promise, twice: once for the family that wants it to work, once for the homelab that wants to verify.</p>
+    <div class="center">
+      <p class="eyebrow">Pricing</p>
+      <h2>Itemized, not “contact sales”.</h2>
+      <p class="lede">No fine print and no vague tiers. Here is exactly what is free forever, and exactly what the one optional upgrade adds.</p>
     </div>
-    <div class="flow rv">
-      <div class="flow-node"><span class="fn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/></svg></span><span class="fn-label">Your phone</span></div>
-      <div class="flow-fact"><span class="d-label">Plain words</span><b>Finds itself.</b> On home Wi-Fi, the phone locates your server automatically — nothing to type, nothing to configure.<span class="spec">mDNS on your LAN — service _aihomecloud._tcp.local</span></div>
-      <div class="flow-fact"><span class="d-label">Plain words</span><b>Trust, once.</b> Your phone learns your server's identity the first time they meet, and refuses impostors after that.<span class="spec">TLS 1.3 · trust-on-first-use certificate pinning</span></div>
-      <div class="flow-fact"><span class="d-label">Plain words</span><b>Identity can't be faked.</b> Even if someone broke into the server software, they still couldn't pretend to be your server.<span class="spec">Certificate rotation signed by a root-owned process the network-facing API can never touch</span></div>
-      <div class="flow-node"><span class="fn-icon fn-system"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="7" rx="1.5"/><rect x="2" y="13" width="20" height="7" rx="1.5"/></svg></span><span class="fn-label">Your server</span></div>
-      <div class="flow-fact"><span class="d-label">Plain words</span><b>Search stays home.</b> Type "diwali sparklers" and find the photo — the understanding happens inside your house.<span class="spec">On-device semantic embedding model · zero egress</span></div>
-      <div class="flow-fact"><span class="d-label">Plain words</span><b>Nothing to breach.</b> There are no AiHomeCloud storage servers holding your life — nothing to leak, nothing to mine.<span class="spec">Zero-retention architecture · media and embeddings never transit a third-party server</span></div>
-      <div class="flow-node"><span class="fn-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 7l1.5 12a1.5 1.5 0 0 0 1.5 1.3h10a1.5 1.5 0 0 0 1.5-1.3L20 7"/></svg></span><span class="fn-label">Your disk</span></div>
+    <div class="cards c2" style="max-width:920px;margin-inline:auto">
+      <article class="card price-card">
+        <h3>Free</h3>
+        <div class="price">$0<small>forever</small></div>
+        <ul class="plist">
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Full photo &amp; file backup</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Local semantic photo search</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>One device, one person</li>
+        </ul>
+        <p class="pnote">Not a trial. Everything above works without paying, forever. The server is open source too.</p>
+        <a class="btn btn-outline" style="margin-top:1.2rem;justify-content:center" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get the app</a>
+      </article>
+      <article class="card price-card lead">
+        <span class="badge">EARLY PRICE</span>
+        <h3>AiHomeCloud Plus</h3>
+        <div class="price">$9.99<small>one-time · yours forever</small></div>
+        <ul class="plist">
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Everything in Free</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>A private space per family member</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>Remote access, with no relay and no third party</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>TV app &amp; cross-device playback resume</li>
+        </ul>
+        <p class="pnote">Price rises to $19.99 later. Buy now and <strong>$9.99 is locked in, forever</strong>: a thank-you for being early, not a fake discount.</p>
+        <a class="btn btn-blue" style="margin-top:1.2rem;justify-content:center" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get Plus in the app</a>
+      </article>
     </div>
-    <div class="stat-line rv">
-      <span class="stat-num tabular">0</span>
-      <span class="stat-label">bytes of your data stored on AiHomeCloud's servers. We couldn't sell, leak, or lose your files even if we wanted to — we don't have them.</span>
-    </div>
-
-    <div style="margin-top:3.2rem;" class="rv">
-      <h3 style="font-size:1.3rem; margin-bottom:.6rem;">And the pricing, itemized — not "contact sales"</h3>
-      <p class="act-lede" style="margin-top:.4rem;">Same rule: no fine print, no vague tiers. Here's precisely what's free forever, and precisely what the one optional upgrade adds.</p>
-      <div class="tiers">
-        <article class="tier">
-          <h3>Free</h3>
-          <div class="price-row"><span class="amount tabular">$0</span><span class="per">forever</span></div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Full photo &amp; file backup</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Local semantic photo search</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>One device, one person</li>
-          </ul>
-          <p class="tier-note">Not a trial. Everything above works without paying, forever. The server is open source too.</p>
-        </article>
-        <article class="tier tier-lead">
-          <h3>AiHomeCloud Plus</h3>
-          <div class="price-row" style="flex-direction:column; align-items:flex-start; gap:.5rem;">
-            <div style="display:flex; align-items:baseline; gap:.6rem;"><span class="amount tabular">$9.99</span><span class="per">one-time · yours forever</span></div>
-            <div class="price-labels" style="flex-direction:row; gap:1.2rem;">
-              <span><span class="plabel">Early price, now</span> <span class="pval tabular">$9.99</span></span>
-              <span><span class="plabel">Future price, later</span> <span class="pval tabular">$19.99</span></span>
-            </div>
-          </div>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Everything in Free</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>A private space per family member</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Remote access — no relay, no third party</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>TV app &amp; cross-device playback resume</li>
-          </ul>
-          <p class="tier-note">Price rises to $19.99 later. Buy now and <strong>$9.99 is locked in, forever</strong> — a thank-you for being early, not a fake discount.</p>
-        </article>
-      </div>
-      <div class="tier-connector rv">
-        <span>No subscription.</span><span>·</span><span>No trial period.</span><span>·</span><span>No storage meter.</span>
-      </div>
-    </div>
+    <div class="three"><span>No subscription</span><span>·</span><span>No trial period</span><span>·</span><span>No storage meter</span></div>
   </div>
 </section>
 
-<!-- OTHER APPS — plain list, not a card grid. Placed before the closing arc so the dark ownership moment ends the homepage. -->
-<section class="act" style="background:var(--surface);">
+<section class="soft" id="apps">
   <div class="wrap">
-    <div class="rv">
-      <p class="act-label">Also by Chaitra Paras</p>
+    <div class="center">
+      <p class="eyebrow">Also by Chaitra Paras</p>
       <h2>Other things we've built.</h2>
     </div>
-    <div class="applist rv">
-      <div class="approw">
+    <div class="cards c4">
+      <article class="card app-card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M3 17 9 11l4 4 8-8"/><path d="M15 7h6v6"/></svg></div>
         <h3>FinPath</h3>
         <p>FIRE and net-worth tracking, modeled entirely on-device. No account, no cloud, no ads.</p>
-        <div class="links"><a href="https://play.google.com/store/apps/details?id=com.aihomecloud.finpath">Play Store ↗</a><a class="sub" href="/finpath/privacy">Privacy</a></div>
-      </div>
-      <div class="approw">
+        <div class="links"><a href="https://play.google.com/store/apps/details?id=com.aihomecloud.finpath">Play Store ↗</a><a href="/finpath/privacy">Privacy</a></div>
+      </article>
+      <article class="card app-card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 22h8M12 18v4"/><path d="m10 8 5 3-5 3z"/></svg></div>
         <h3>AHC Player</h3>
-        <p>A private, Netflix-style player for Android TV / Fire TV — streams from AiHomeCloud, SMB, or local storage.</p>
-        <div class="links"><a class="sub" href="/ahcplay/privacy">Privacy</a><a class="sub" href="/ahcplay/support">Support</a></div>
-      </div>
-      <div class="approw">
+        <p>A private, Netflix-style player for Android TV / Fire TV. Streams from AiHomeCloud, SMB, or local storage.</p>
+        <div class="links"><a href="/ahcplay/privacy">Privacy</a><a href="/ahcplay/support">Support</a></div>
+      </article>
+      <article class="card app-card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M12 2.7s6 6.1 6 10.8a6 6 0 0 1-12 0C6 8.8 12 2.7 12 2.7z"/></svg></div>
         <h3>WaterTank</h3>
-        <p>Automates a home water pump over Bluetooth via an ESP32 — no Wi-Fi required.</p>
-        <div class="links"><a href="https://play.google.com/store/apps/details?id=com.aihomecloud.watertank">Play Store ↗</a><a class="sub" href="/watertank/privacy">Privacy</a></div>
-      </div>
-      <div class="approw">
+        <p>Automates a home water pump over Bluetooth via an ESP32. No Wi-Fi required.</p>
+        <div class="links"><a href="https://play.google.com/store/apps/details?id=com.aihomecloud.watertank">Play Store ↗</a><a href="/watertank/privacy">Privacy</a></div>
+      </article>
+      <article class="card app-card">
+        <div class="ico"><svg class="lu" viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M14 4h6v6"/><rect x="3" y="3" width="7" height="7" rx="1"/></svg></div>
         <h3>Word Rush</h3>
-        <p>A fast word party game played phone-to-phone over local Wi-Fi — no internet, no accounts, no ads.</p>
-        <div class="links"><a class="sub" href="/wordrush/privacy">Privacy</a><a class="sub" href="/wordrush/support">Support</a></div>
-      </div>
+        <p>A fast word party game played phone-to-phone over local Wi-Fi. No internet, no accounts, no ads.</p>
+        <div class="links"><a href="/wordrush/privacy">Privacy</a><a href="/wordrush/support">Support</a></div>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- ACT V — OWNERSHIP (letter, maker, pledge, human close) -->
-<section class="act" style="background:var(--surface);" id="maker">
-  <div class="wrap" style="max-width:900px;">
-    <div class="rv">
-      <p class="act-label">Ownership</p>
-      <h2>"Anyone can build an app with AI now. Why pay for this one?"</h2>
+<section id="maker">
+  <div class="wrap">
+    <div class="center">
+      <p class="eyebrow">Ownership</p>
+      <h2>“Anyone can build an app with AI now. Why pay for this one?”</h2>
     </div>
-    <div class="letter rv">
-      <p class="drop">FROM THE PEOPLE WHO BUILD IT — NO SCRIPT, NO FUNNEL.</p>
+    <div class="letter">
       <p>A fair question, and honestly, the first version did come together fast. What that skips: the first version was maybe 20% of the real work.</p>
-      <p>AiHomeCloud took about a year, start to finish — writing the specs, designing around real families, testing on real hardware bought with our own money, and more review cycles than we'll admit. Well over $1,000 went to AI subscriptions along the way, building this — AI sped the typing up; it didn't do the thinking, the testing, or the fixing.</p>
+      <p>AiHomeCloud took about a year, start to finish: writing the specs, designing around real families, testing on real hardware bought with our own money, and more review cycles than we'll admit. Well over $1,000 went to AI subscriptions along the way. AI sped the typing up; it didn't do the thinking, the testing, or the fixing.</p>
       <p>You never have to pay. The free tier is the complete product for one person, and it will stay that way. But if AiHomeCloud earns its place in your home, Plus is a genuine way to keep it alive and improving.</p>
       <p class="sig">— Chaitra Paras</p>
     </div>
-  </div>
-</section>
 
-<section class="act">
-  <div class="wrap">
-    <div class="maker-grid rv">
+    <div class="maker" style="margin-top:4.5rem">
       <div>
-        <p class="act-label" style="margin-bottom:.6rem;">The maker</p>
-        <h2 style="margin-bottom:1.2rem;">Built by two people who had the same problem you do.</h2>
-        <p>It began the day we realised our own family was paying Google every month to keep our own memories — while a perfectly good laptop sat in a drawer doing nothing.</p>
+        <p class="eyebrow">The makers</p>
+        <h2>Built by two people who had the same problem you do.</h2>
+        <p>It began the day we realised our own family was paying Google every month to keep our own memories, while a perfectly good laptop sat in a drawer doing nothing.</p>
         <p>No venture fund, no growth team, no exit plan. We both work full-time jobs, trying to be present as mother and father for our baby daughter. AiHomeCloud is what's left of our evenings.</p>
-        <p class="maker-sig">— Chaitra &amp; Paras<span>India</span></p>
+        <p style="color:var(--ink);font-weight:700">— Chaitra &amp; Paras · India</p>
       </div>
       <aside class="pledge">
-        <span class="stat-num tabular" style="font-size:clamp(2.8rem,6vw,3.8rem);">51%</span>
+        <b>51%</b>
         <p>of AiHomeCloud's profits go to food and education for underprivileged children in rural India.</p>
-        <p>Not a campaign, not a rounding error — more than half, on purpose, always.</p>
+        <p>Not a campaign, not a rounding error. More than half, on purpose, always.</p>
       </aside>
-    </div>
-    <div class="own-close rv">
-      <p>These are your photos.<br>They should live <span class="own-accent">somewhere you control.</span></p>
     </div>
   </div>
 </section>
 
-</main>
+<section class="closing">
+  <div class="wrap">
+    <h2>These are your photos. They should live somewhere you control.</h2>
+    <div class="row">
+      <a class="btn btn-white" href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get the Android app &rsaquo;</a>
+      <a class="btn btn-ghost" href="https://github.com/chaitraparas/aihomecloud-server">Run the open-source server</a>
+    </div>
+  </div>
+</section>
 
 <footer>
   <div class="wrap foot-grid">
-    <div class="foot-brand">
+    <div>
       <a class="brand" href="#top">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5 12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M9.5 15.5h5"/></svg>
+        <svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><circle cx="20" cy="20" r="18" stroke="#fff" stroke-width="3"/><path d="M10.5 20.5 20 12l9.5 8.5" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 19v9h13v-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         AiHomeCloud
       </a>
-      <p>A private home cloud. Your files never leave your hardware. Server is open source, AGPL-3.0.</p>
-      <p style="font-size:.78rem; color:var(--faint); margin-top:.8rem;">This page sets no cookies and loads no trackers.</p>
-      <p style="font-size:.78rem; color:var(--faint); margin-top:.4rem;">Contact: <a href="mailto:chaitraparas@gmail.com">chaitraparas@gmail.com</a></p>
+      <p style="margin-top:1rem;max-width:34ch">A private home cloud. Your files never leave your hardware. Server is open source, AGPL-3.0.</p>
+      <p style="margin-top:.8rem;font-size:.85rem">Contact: <a href="mailto:chaitraparas@gmail.com">chaitraparas@gmail.com</a></p>
     </div>
     <nav aria-label="AiHomeCloud links">
       <h4>AiHomeCloud</h4>
       <a href="https://play.google.com/store/apps/details?id=com.aihomecloud.app">Get the app</a>
       <a href="https://github.com/chaitraparas/aihomecloud-server">Server source</a>
-      <a href="#receipt">Pricing</a>
+      <a href="#pricing">Pricing</a>
       <a href="/aihomecloud/privacy">Privacy policy</a>
+      <a href="/aihomecloud/support">Support</a>
     </nav>
     <div>
       <h4>Also by Chaitra Paras</h4>
@@ -522,50 +531,9 @@ footer nav a:hover{color:var(--accent);}
     </div>
   </div>
   <div class="wrap foot-base">
-    <p>© 2026 AiHomeCloud · Chaitra Paras, India</p>
+    <p>© 2026 AiHomeCloud · Chaitra Paras, India · This page sets no cookies and runs no trackers.</p>
     <p>51% of profits → food &amp; education for children in rural India</p>
   </div>
 </footer>
-
-<script>
-(function(){
-  var root=document.documentElement, KEY="ahc-theme-v3";
-  function effective(){
-    var t = root.getAttribute("data-theme");
-    if (t) return t;
-    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-  }
-  function paint(){
-    var dark = effective()==="dark";
-    var moon=document.getElementById("iconMoon"), sun=document.getElementById("iconSun");
-    if(moon) moon.hidden = !dark;
-    if(sun) sun.hidden = dark;
-  }
-  var btn=document.getElementById("themeToggle");
-  if(btn){
-    btn.addEventListener("click", function(){
-      var next = effective()==="dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try{ localStorage.setItem(KEY, next); }catch(e){}
-      paint();
-    });
-    paint();
-  }
-
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!reduced && "IntersectionObserver" in window){
-    var els = document.querySelectorAll(".rv");
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(en, i){
-        if(en.isIntersecting){
-          setTimeout(function(){ en.target.classList.add("in"); }, (i%3)*70);
-          io.unobserve(en.target);
-        }
-      });
-    }, {threshold:.12, rootMargin:"0px 0px -8% 0px"});
-    els.forEach(function(el){ io.observe(el); });
-  } else {
-    document.querySelectorAll(".rv").forEach(function(el){ el.classList.add("in"); });
-  }
-})();
-</script>
+</body>
+</html>
